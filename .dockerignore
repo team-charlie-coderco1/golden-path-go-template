@@ -1,0 +1,25 @@
+
+.git
+.github
+.gitignore
+**/.DS_Store
+
+# Environment files and credentials
+**/.env
+**/.env.*
+**/credentials.json
+**/*.pem
+**/*.key
+
+# Terraform state and local files
+**/*.tfstate
+**/*.tfstate.*
+**/.terraform
+
+# Local build and test artifacts
+bin/
+coverage.out
+/service-template-go
+
+# Documentation
+README.md
