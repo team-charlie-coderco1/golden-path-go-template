@@ -68,5 +68,65 @@ dependency is temporarily unavailable.
 
 ## Platform integration
 
-The reusable build workflow and shared Helm chart
-integration are pending confirmation of their contracts.
+### Continuous integration
+
+The workflow at `.github/workflows/build.yml` calls the
+central Golden Path reusable build workflow using a pinned
+commit SHA rather than a mutable branch reference.
+
+The reusable workflow provides:
+
+- Container builds and application tests
+- Persistent Docker BuildKit caching
+- AWS authentication using GitHub Actions OIDC
+- Commit SHA image tagging
+- Idempotent ECR publishing
+- Published image digest and immutable image reference outputs
+
+### Workflow triggers
+
+| Event | Behaviour |
+|-------|-----------|
+| Pull request | Build and test without publishing to ECR |
+| Push to main | Build, test and publish or reuse an existing image |
+
+### Repository variables
+
+Configure the following GitHub Actions repository variables
+for each generated service.
+
+| Variable | Description |
+|----------|-------------|
+| `ECR_REPOSITORY` | Name of the service's existing ECR repository |
+| `AWS_ROLE_ARN` | ARN of the service-specific publishing IAM role |
+| `AWS_ACCOUNT_ID` | Expected 12-digit AWS account ID |
+
+These variables are configuration values, not AWS credentials.
+
+The ECR repository and IAM role must be provisioned before
+publishing. The role must trust the authorised service
+repository and restrict publishing to its own ECR repository.
+
+Long-lived AWS access keys are not required.
+
+### Workflow version management
+
+Update the pinned workflow commit through a reviewed change
+when adopting a new approved platform workflow version.
+
+### Integration status
+
+The caller has been implemented and validated locally using
+actionlint.
+
+The approved consumer workflow version, repository variable
+provisioning and cross-repository workflow access remain
+subject to platform team confirmation.
+
+Live AWS publishing has not yet been verified.
+
+Vulnerability scanning and SBOM generation are tracked
+separately under TEAMCHARLI-42.
+
+Shared Helm chart integration is pending confirmation of
+the chart's configuration contract.

@@ -1,0 +1,22 @@
+name: Build and Push
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+jobs:
+  build-and-push:
+    permissions:
+      contents: read
+      id-token: write
+
+    uses: team-charlie-coderco1/golden-path/.github/workflows/build-and-push.yml@9f131ced1289ffd88bd27e44ca4e807472465648
+
+    with:
+      ecr-repository: ${{ vars.ECR_REPOSITORY }}
+      aws-role-arn: ${{ vars.AWS_ROLE_ARN }}
+      aws-account-id: ${{ vars.AWS_ACCOUNT_ID }}
