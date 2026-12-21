@@ -1,0 +1,31 @@
+# Default deployment values for the Golden Path Go service.
+#
+# The service name is supplied as the Helm release name.
+# Argo CD derives it from services/<name>/ in GitOps.
+
+# Required service ownership configuration.
+team: ""
+owner: ""
+
+# Required published image metadata.
+# Populate before rendering or deploying the service.
+image:
+  repository: ""
+  tag: ""
+  digest: ""
+
+port: 8080
+
+probes:
+  liveness:
+    path: /healthz
+  readiness:
+    path: /readyz
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 200m
+    memory: 128Mi

@@ -128,5 +128,103 @@ Live AWS publishing has not yet been verified.
 Vulnerability scanning and SBOM generation are tracked
 separately under TEAMCHARLI-42.
 
-Shared Helm chart integration is pending confirmation of
-the chart's configuration contract.
+### Shared Helm chart
+
+The root-level `values.yaml` provides deployment defaults
+for the shared service chart maintained in:
+
+https://github.com/team-charlie-coderco1/golden-path-gitops
+
+Chart location: `charts/service`.
+
+The template does not maintain a separate Helm chart.
+Deployment templates are managed centrally by the platform.
+
+### Service naming
+
+The shared chart derives the service name from the Helm
+release name rather than a separate `name` value.
+
+The chart documents the convention that Argo CD derives
+the release name from `services/<name>/` in GitOps.
+
+This naming convention must be confirmed as part of the
+platform integration.
+
+### Deployment defaults
+
+| Configuration | Default |
+|---------------|---------|
+| Application port | 8080 |
+| Liveness path | /healthz |
+| Readiness path | /readyz |
+| CPU request | 50m |
+| Memory request | 64Mi |
+| CPU limit | 200m |
+| Memory limit | 128Mi |
+
+These resource settings are initial defaults, not
+production capacity recommendations.
+
+### Required service configuration
+
+The following values must be populated before deployment:
+
+| Value | Purpose |
+|-------|---------|
+| `team` | Owning team |
+| `owner` | Service ownership metadata |
+| `image.repository` | Published container image repository |
+| `image.tag` | Image version for traceability |
+| `image.digest` | Immutable published image digest |
+
+The shared chart deploys images using the repository and
+digest. The image tag provides version traceability.
+
+Required service-specific values are intentionally left
+empty in the starter template.
+
+### Local Helm validation
+
+Validation was performed against:
+
+- Chart: service
+- Chart version: 0.1.0
+- Helm version: v4.3.3
+- GitOps revision: `e91d56c7fb1b9da6662b82a4b1c0d3c183a155bd`
+
+Validation results:
+
+- Strict Helm lint passed.
+- ServiceAccount, Service, Deployment and Ingress rendered.
+- Service selectors, ports and probe paths were reviewed.
+- Seven missing required value tests were rejected.
+- One malformed image digest test was rejected.
+
+Synthetic ownership and image metadata were used only
+for local rendering tests and must not be deployed.
+
+### Container security compatibility
+
+The application was tested locally with:
+
+- Non-root execution using UID/GID 65532
+- Read-only root filesystem
+- All Linux capabilities dropped
+- No new privileges
+- CPU limit of 200m
+- Memory limit of 128Mi
+
+All three application endpoints returned HTTP 200.
+
+A fresh-container smoke test using bounded readiness
+polling also passed.
+
+### Deployment verification status
+
+Local Helm rendering and hardened container compatibility
+have been verified.
+
+Live Kubernetes deployment, Argo CD reconciliation,
+AWS publishing, Pod Identity, ingress, DNS and production
+load capacity have not been verified by these tests.
