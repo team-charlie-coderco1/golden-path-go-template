@@ -14,7 +14,7 @@ jobs:
       contents: read
       id-token: write
 
-    uses: team-charlie-coderco1/golden-path/.github/workflows/build-and-push.yml@9f131ced1289ffd88bd27e44ca4e807472465648
+    uses: team-charlie-coderco1/golden-path/.github/workflows/build-and-push.yml@78744965e1569528c1e5c2a711d91f83dea0db16 # golden-path develop, PR #69
 
     with:
       ecr-repository: ${{ vars.ECR_REPOSITORY }}

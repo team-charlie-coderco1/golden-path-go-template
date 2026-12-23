@@ -85,10 +85,16 @@ The reusable workflow provides:
 
 ### Workflow triggers
 
-| Event | Behaviour |
-|-------|-----------|
-| Pull request | Build and test without publishing to ECR |
-| Push to main | Build, test and publish or reuse an existing image |
+| Repository | Event | Behaviour |
+|---|---|---|
+| Template | Pull request | Build and test only |
+| Template | Push to main | Build and test only |
+| Generated service | Pull request | Build and test only |
+| Generated service | Push to main | Build, test and publish or reuse an existing image |
+
+The central workflow excludes template repositories from
+publishing input validation, image artifact creation and
+ECR publishing.
 
 ### Repository variables
 
@@ -107,6 +113,14 @@ The ECR repository and IAM role must be provisioned before
 publishing. The role must trust the authorised service
 repository and restrict publishing to its own ECR repository.
 
+The template repository does not require publishing
+variables or an AWS publishing role.
+
+AWS OIDC role trust must authorise only the intended
+generated service repository and publishing branch.
+Workflow conditions control publishing behaviour;
+AWS role trust and IAM permissions enforce authorisation.
+
 Long-lived AWS access keys are not required.
 
 ### Workflow version management
@@ -114,14 +128,30 @@ Long-lived AWS access keys are not required.
 Update the pinned workflow commit through a reviewed change
 when adopting a new approved platform workflow version.
 
+Current approved workflow commit:
+
+`78744965e1569528c1e5c2a711d91f83dea0db16`
+
+Source: golden-path develop, PR #69.
+
+https://github.com/team-charlie-coderco1/golden-path/pull/69
+
 ### Integration status
 
 The caller has been implemented and validated locally using
 actionlint.
 
-The approved consumer workflow version, repository variable
-provisioning and cross-repository workflow access remain
-subject to platform team confirmation.
+The template publishing guard has been independently
+reviewed and merged into golden-path develop in PR #69.
+
+The caller pins the approved squash commit.
+
+Outstanding integration verification:
+
+- Template main build succeeds with publishing skipped.
+- Generated service main build and ECR publishing succeed.
+- Repository variables and service-specific AWS OIDC trust.
+- Cross-repository workflow execution.
 
 Live AWS publishing has not yet been verified.
 
