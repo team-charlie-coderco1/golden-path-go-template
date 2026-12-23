@@ -104,7 +104,7 @@ for each generated service.
 | Variable | Description |
 |----------|-------------|
 | `ECR_REPOSITORY` | Name of the service's existing ECR repository |
-| `AWS_ROLE_ARN` | ARN of the service-specific publishing IAM role |
+| `ECR_PUBLISH_ROLE_ARN` | ARN of the service-specific publishing IAM role |
 | `AWS_ACCOUNT_ID` | Expected 12-digit AWS account ID |
 
 These variables are configuration values, not AWS credentials.
@@ -175,11 +175,15 @@ Deployment templates are managed centrally by the platform.
 The shared chart derives the service name from the Helm
 release name rather than a separate `name` value.
 
-The chart documents the convention that Argo CD derives
-the release name from `services/<name>/` in GitOps.
+The ApplicationSet implementation in the GitOps repository
+(`appsets/services.yaml`, branch `feat/first-service-whoami`)
+uses the basename of `services/<name>/` as the Application
+name, Helm release name and Kubernetes namespace.
 
-This naming convention must be confirmed as part of the
-platform integration.
+This naming contract has been agreed with the platform lead
+and verified against the ApplicationSet implementation.
+Merge into GitOps main and live deployment verification
+remain platform integration dependencies.
 
 ### Deployment defaults
 
