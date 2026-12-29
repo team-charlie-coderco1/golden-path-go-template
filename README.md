@@ -96,25 +96,26 @@ The central workflow excludes template repositories from
 publishing input validation, image artifact creation and
 ECR publishing.
 
-### Repository variables
+### Image repository and publish role
 
-Configure the following GitHub Actions repository variables
-for each generated service.
+A generated service needs no repository variables. The build takes
+the names from the repository's own name:
 
-| Variable | Description |
-|----------|-------------|
-| `ECR_REPOSITORY` | Name of the service's existing ECR repository |
-| `ECR_PUBLISH_ROLE_ARN` | ARN of the service-specific publishing IAM role |
-| `AWS_ACCOUNT_ID` | Expected 12-digit AWS account ID |
+| What | Name |
+|------|------|
+| ECR repository | `linkly-svc-<repository name>` |
+| Publishing IAM role | `linkly-svc-<repository name>-publish` |
+| AWS account | the platform account, set in `build.yml` |
 
-These variables are configuration values, not AWS credentials.
+The front door opens a Terraform pull request for the repository and
+the role (the `shared` folder). Until that pull request is merged and
+applied, a push to main fails at the AWS login. A pull request build
+only checks the inputs and builds the image.
 
-The ECR repository and IAM role must be provisioned before
-publishing. The role must trust the authorised service
-repository and restrict publishing to its own ECR repository.
+The role trusts only the main branch of the generated service
+repository, and can push only to its own ECR repository.
 
-The template repository does not require publishing
-variables or an AWS publishing role.
+The template repository itself does not publish.
 
 AWS OIDC role trust must authorise only the intended
 generated service repository and publishing branch.
@@ -150,7 +151,7 @@ Outstanding integration verification:
 
 - Template main build succeeds with publishing skipped.
 - Generated service main build and ECR publishing succeed.
-- Repository variables and service-specific AWS OIDC trust.
+- Service-specific AWS OIDC trust (the publish role from the shared Terraform pull request).
 - Cross-repository workflow execution.
 
 Live AWS publishing has not yet been verified.
