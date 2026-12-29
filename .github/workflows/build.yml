@@ -14,7 +14,7 @@ jobs:
       contents: read
       id-token: write
 
-    uses: team-charlie-coderco1/golden-path/.github/workflows/build-and-push.yml@v1
+    uses: team-charlie-coderco1/golden-path/.github/workflows/build-and-push.yml@391201e9ca579dfb4d37edb5ddc71f39a7628995
 
     with:
       # The names come from the repository name, so no variables are needed.
