@@ -17,6 +17,8 @@ jobs:
     uses: team-charlie-coderco1/golden-path/.github/workflows/build-and-push.yml@v1
 
     with:
-      ecr-repository: ${{ vars.ECR_REPOSITORY }}
-      aws-role-arn: ${{ vars.ECR_PUBLISH_ROLE_ARN }}
-      aws-account-id: ${{ vars.AWS_ACCOUNT_ID }}
+      # The names come from the repository name, so no variables are needed.
+      # The front door names the repository after the service.
+      ecr-repository: linkly-svc-${{ github.event.repository.name }}
+      aws-role-arn: arn:aws:iam::673664038538:role/linkly-svc-${{ github.event.repository.name }}-publish
+      aws-account-id: "673664038538"
