@@ -1,4 +1,4 @@
-# Golden Path Go Service Template
+# service-template-go
 
 A lightweight Go web service starter for the Team Charlie
 Golden Path internal developer platform.
@@ -71,8 +71,8 @@ dependency is temporarily unavailable.
 ### Continuous integration
 
 The workflow at `.github/workflows/build.yml` calls the
-central Golden Path reusable build workflow using a pinned
-commit SHA rather than a mutable branch reference.
+central Golden Path reusable build workflow. The version it
+uses is set in that file.
 
 The reusable workflow provides:
 
@@ -85,78 +85,31 @@ The reusable workflow provides:
 
 ### Workflow triggers
 
-| Repository | Event | Behaviour |
-|---|---|---|
-| Template | Pull request | Build and test only |
-| Template | Push to main | Build and test only |
-| Generated service | Pull request | Build and test only |
-| Generated service | Push to main | Build, test and publish or reuse an existing image |
+| Event | Behaviour |
+|---|---|
+| Pull request | Build and test only |
+| Push to main | Build, test and publish, or reuse an existing image |
 
-The central workflow excludes template repositories from
-publishing input validation, image artifact creation and
-ECR publishing.
+### Image repository and publishing role
 
-### Repository variables
+This repository needs no repository variables.
+The build takes its names from the repository's own name:
 
-Configure the following GitHub Actions repository variables
-for each generated service.
+- ECR repository: `linkly-svc-<repository name>`
+- Publishing IAM role: `linkly-svc-<repository name>-publish`
 
-| Variable | Description |
-|----------|-------------|
-| `ECR_REPOSITORY` | Name of the service's existing ECR repository |
-| `ECR_PUBLISH_ROLE_ARN` | ARN of the service-specific publishing IAM role |
-| `AWS_ACCOUNT_ID` | Expected 12-digit AWS account ID |
+The front door opens a Terraform pull request for both. Until it is
+merged and applied, a push to main fails at the AWS login.
 
-These variables are configuration values, not AWS credentials.
-
-The ECR repository and IAM role must be provisioned before
-publishing. The role must trust the authorised service
-repository and restrict publishing to its own ECR repository.
-
-The template repository does not require publishing
-variables or an AWS publishing role.
-
-AWS OIDC role trust must authorise only the intended
-generated service repository and publishing branch.
-Workflow conditions control publishing behaviour;
-AWS role trust and IAM permissions enforce authorisation.
-
-Long-lived AWS access keys are not required.
+AWS authentication uses GitHub Actions OIDC. Long-lived AWS
+access keys are not used. The role trusts only this repository
+and its main branch, and can publish only to its own ECR repository.
 
 ### Workflow version management
 
-Update the pinned workflow commit through a reviewed change
-when adopting a new approved platform workflow version.
-
-Current approved workflow commit:
-
-`78744965e1569528c1e5c2a711d91f83dea0db16`
-
-Source: golden-path develop, PR #69.
-
-https://github.com/team-charlie-coderco1/golden-path/pull/69
-
-### Integration status
-
-The caller has been implemented and validated locally using
-actionlint.
-
-The template publishing guard has been independently
-reviewed and merged into golden-path develop in PR #69.
-
-The caller pins the approved squash commit.
-
-Outstanding integration verification:
-
-- Template main build succeeds with publishing skipped.
-- Generated service main build and ECR publishing succeed.
-- Repository variables and service-specific AWS OIDC trust.
-- Cross-repository workflow execution.
-
-Live AWS publishing has not yet been verified.
-
-Vulnerability scanning and SBOM generation are tracked
-separately under TEAMCHARLI-42.
+Change the workflow version in `.github/workflows/build.yml`
+through a reviewed pull request when adopting a new approved
+platform workflow version.
 
 ### Shared Helm chart
 
@@ -167,7 +120,7 @@ https://github.com/team-charlie-coderco1/golden-path-gitops
 
 Chart location: `charts/service`.
 
-The template does not maintain a separate Helm chart.
+This repository does not maintain a separate Helm chart.
 Deployment templates are managed centrally by the platform.
 
 ### Service naming
@@ -175,15 +128,10 @@ Deployment templates are managed centrally by the platform.
 The shared chart derives the service name from the Helm
 release name rather than a separate `name` value.
 
-The ApplicationSet implementation in the GitOps repository
-(`appsets/services.yaml`, branch `feat/first-service-whoami`)
-uses the basename of `services/<name>/` as the Application
-name, Helm release name and Kubernetes namespace.
-
-This naming contract has been agreed with the platform lead
-and verified against the ApplicationSet implementation.
-Merge into GitOps main and live deployment verification
-remain platform integration dependencies.
+The front door adds `services/<name>/dev` and
+`services/<name>/prod` in the GitOps repository. Argo CD
+creates one application per environment, named `<name>-dev`
+and `<name>-prod`.
 
 ### Deployment defaults
 
@@ -216,49 +164,4 @@ The shared chart deploys images using the repository and
 digest. The image tag provides version traceability.
 
 Required service-specific values are intentionally left
-empty in the starter template.
-
-### Local Helm validation
-
-Validation was performed against:
-
-- Chart: service
-- Chart version: 0.1.0
-- Helm version: v4.3.3
-- GitOps revision: `e91d56c7fb1b9da6662b82a4b1c0d3c183a155bd`
-
-Validation results:
-
-- Strict Helm lint passed.
-- ServiceAccount, Service, Deployment and Ingress rendered.
-- Service selectors, ports and probe paths were reviewed.
-- Seven missing required value tests were rejected.
-- One malformed image digest test was rejected.
-
-Synthetic ownership and image metadata were used only
-for local rendering tests and must not be deployed.
-
-### Container security compatibility
-
-The application was tested locally with:
-
-- Non-root execution using UID/GID 65532
-- Read-only root filesystem
-- All Linux capabilities dropped
-- No new privileges
-- CPU limit of 200m
-- Memory limit of 128Mi
-
-All three application endpoints returned HTTP 200.
-
-A fresh-container smoke test using bounded readiness
-polling also passed.
-
-### Deployment verification status
-
-Local Helm rendering and hardened container compatibility
-have been verified.
-
-Live Kubernetes deployment, Argo CD reconciliation,
-AWS publishing, Pod Identity, ingress, DNS and production
-load capacity have not been verified by these tests.
+empty in the starter.
