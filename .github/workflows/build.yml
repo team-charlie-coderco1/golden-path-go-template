@@ -14,9 +14,7 @@ jobs:
       contents: read
       id-token: write
 
-    uses: team-charlie-coderco1/golden-path/.github/workflows/build-and-push.yml@v1.2.2
-
-    secrets: inherit
+    uses: team-charlie-coderco1/golden-path/.github/workflows/build-and-push.yml@v1
 
     secrets: inherit
 
