@@ -14,7 +14,9 @@ jobs:
       contents: read
       id-token: write
 
-    uses: team-charlie-coderco1/golden-path/.github/workflows/build-and-push.yml@v1
+    uses: team-charlie-coderco1/golden-path/.github/workflows/build-and-push.yml@v1.2.2
+
+    secrets: inherit
 
     with:
       # The names come from the repository name, so no variables are needed.
@@ -22,3 +24,5 @@ jobs:
       ecr-repository: linkly-svc-${{ github.event.repository.name }}
       aws-role-arn: arn:aws:iam::673664038538:role/linkly-svc-${{ github.event.repository.name }}-publish
       aws-account-id: "673664038538"
+      # The service name in GitOps. After a publish, a pull request updates the dev image.
+      dev-service: ${{ github.event.repository.name }}
